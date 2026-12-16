@@ -1,0 +1,16 @@
+# Fins de ligne normalisées (équipe Windows / Mac / Linux)
+* text=auto
+
+# Scripts shell : toujours LF, sinon ./mvnw casse sous Mac/Linux
+mvnw text eol=lf
+*.sh text eol=lf
+
+# Scripts Windows : toujours CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binaires
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary

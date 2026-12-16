@@ -1,0 +1,242 @@
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 100vh;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.entete h1 {
+  margin: 0;
+  font-family: var(--police-recit);
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  color: var(--accent-clair);
+}
+
+/* ---------- Plateau : scène + lanceur ---------- */
+.plateau {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.25rem;
+}
+
+.panneau {
+  background: var(--panneau);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.titre-panneau {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--texte-doux);
+}
+
+/* ---------- Scène ---------- */
+.journal {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-right: 0.5rem;
+}
+
+.entree p {
+  margin: 0.2rem 0 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.entree-auteur {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--texte-doux);
+}
+
+.entree-mj p {
+  font-family: var(--police-recit);
+  font-size: 1.08rem;
+}
+
+.entree-joueur {
+  align-self: flex-end;
+  max-width: 80%;
+  text-align: right;
+}
+
+.entree-joueur p {
+  color: var(--ambre);
+}
+
+.entree-de p {
+  color: var(--accent-clair);
+  font-weight: 600;
+}
+
+.entree-erreur p {
+  color: var(--accent-clair);
+  font-style: italic;
+}
+
+.mj-reflechit {
+  margin: 0;
+  color: var(--texte-doux);
+  font-style: italic;
+  animation: pulsation 1.4s ease-in-out infinite;
+}
+
+@keyframes pulsation {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.formulaire-action {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.formulaire-action input {
+  flex: 1;
+  padding: 0.75rem 0.9rem;
+  background: var(--fond);
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+}
+
+.formulaire-action input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* ---------- Boutons ---------- */
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.2rem;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-clair);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bouton-secondaire {
+  background: transparent;
+  border: 1px solid var(--bordure);
+  color: var(--texte-doux);
+  font-weight: normal;
+}
+
+.bouton-secondaire:hover:not(:disabled) {
+  background: var(--panneau);
+  color: var(--texte);
+}
+
+/* ---------- Lanceur de dé (mis en avant) ---------- */
+.lanceur {
+  gap: 1.1rem;
+}
+
+.resultat-de {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  max-height: 220px;
+  border: 2px solid var(--accent);
+  border-radius: 18px;
+  background: radial-gradient(circle, #2a1210 0%, var(--fond) 75%);
+}
+
+.resultat-de .total {
+  font-family: var(--police-recit);
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--texte);
+}
+
+.resultat-de .detail {
+  margin-top: 0.4rem;
+  color: var(--texte-doux);
+}
+
+.choix-de {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.choix-de label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+.choix-de select {
+  padding: 0.55rem;
+  background: var(--fond);
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+}
+
+.bouton-lancer {
+  padding: 1rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+}
+
+.aide {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 800px) {
+  .app {
+    height: auto;
+  }
+
+  .plateau {
+    grid-template-columns: 1fr;
+  }
+
+  .journal {
+    max-height: 55vh;
+  }
+}

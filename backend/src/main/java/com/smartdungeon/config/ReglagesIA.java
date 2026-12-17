@@ -30,7 +30,9 @@ public class ReglagesIA {
                 .keepAlive(keepAlive)
                 .disableThinking()
                 .temperature(temperature)
-                .numPredict(numPredict);
+                .numPredict(numPredict)
+                // Pénalise légèrement les mots déjà employés : moins de répétitions (« sang, sang, sang »)
+                .repeatPenalty(1.1);
         return builder;
     }
 

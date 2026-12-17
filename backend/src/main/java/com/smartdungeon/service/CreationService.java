@@ -103,7 +103,7 @@ public class CreationService {
             survivant = apercu(dto); // le front n'a pas envoyé d'aperçu valide
         }
         ScenarioIA scenario = appelIA.json("creation-scenario", messageScenario(dto, survivant), ScenarioIA.class,
-                        ValidationIA::scenario, temperatures.scenario(), 1200)
+                        ValidationIA::scenario, temperatures.scenario(), 700) // un scénario fait ~430 tokens : 700 laisse de la marge sans couper le JSON
                 .orElseGet(() -> scenarioDeSecours(dto.nom()));
 
         SurvivantGenere s = survivant;

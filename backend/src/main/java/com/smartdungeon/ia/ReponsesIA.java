@@ -14,10 +14,11 @@ public final class ReponsesIA {
     private ReponsesIA() {
     }
 
-    public record CaracteristiquesIA(@JsonProperty("FORCE") int force,
-                                     @JsonProperty("AGILITE") int agilite,
-                                     @JsonProperty("PERCEPTION") int perception,
-                                     @JsonProperty("SANG_FROID") int sangFroid) {
+    // Integer et pas int : l'IA oublie parfois une valeur, ValidationIA la complète au lieu de tout rejeter
+    public record CaracteristiquesIA(@JsonProperty("FORCE") Integer force,
+                                     @JsonProperty("AGILITE") Integer agilite,
+                                     @JsonProperty("PERCEPTION") Integer perception,
+                                     @JsonProperty("SANG_FROID") Integer sangFroid) {
     }
 
     public record JustificationsIA(@JsonProperty("FORCE") String force,

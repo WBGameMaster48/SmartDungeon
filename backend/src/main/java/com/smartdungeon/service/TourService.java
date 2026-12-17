@@ -155,7 +155,14 @@ public class TourService {
                 partie.getVie() - degats <= 0, s.getNom(), s.getHistoire(), partie.getQueteFinale(),
                 partie.getLieuActuel(), partie.getVie(), List.copyOf(partie.getInventaire()),
                 s.getEtats().stream().map(TourService::libelle).toList(),
-                arc == null ? null : arc.getTitre(), objectif == null ? null : objectif.getLibelle(), dernierObjectif);
+                arc == null ? null : arc.getTitre(), objectif == null ? null : objectif.getLibelle(), dernierObjectif,
+                situationPrecedente(partie));
+    }
+
+    /** La situation décrite à la fin du tour précédent (ou de l'ouverture), pour que le récit enchaîne. */
+    private static String situationPrecedente(Partie partie) {
+        List<Tour> tours = partie.getTours();
+        return tours.isEmpty() ? null : tours.get(tours.size() - 1).getSituation();
     }
 
     static Caracteristique caracteristiqueDe(String action) {
@@ -178,7 +185,8 @@ public class TourService {
         ChatClient.ChatClientRequestSpec requete = maitreDuJeuClient.prompt()
                 .system(systeme)
                 .user(messageNarration(prep))
-                .options(reglages.builder(0.8, 450))
+                // 0.6 : récit plus cohérent qu'à 0.8 ; 250 tokens = 2 à 4 phrases avec de la marge
+                .options(reglages.builder(0.6, 250))
                 .advisors(SessionAdvisors.session(prep.idSession()));
         loreService.advisor().ifPresent(lore -> requete.advisors(lore));
 
@@ -192,8 +200,14 @@ public class TourService {
     private static String messageNarration(Preparation p) {
         JetDe jet = p.jet();
         Resultat resultat = jet.getResultat();
+        // Rappel à chaque tour : un petit modèle perd vite ce qui n'est que dans le prompt système
         StringBuilder m = new StringBuilder()
-                .append("Tour ").append(p.numero()).append(". Action du joueur : « ").append(p.action()).append(" »\n")
+                .append("Rappel : le survivant s'appelle ").append(p.nom()).append(" (garde toujours ce nom). Il est à « ")
+                .append(p.lieu()).append(" ».\n");
+        if (p.situationPrecedente() != null && !p.situationPrecedente().isBlank()) {
+            m.append("Situation juste avant : ").append(p.situationPrecedente()).append('\n');
+        }
+        m.append("Tour ").append(p.numero()).append(". Action du joueur : « ").append(p.action()).append(" »\n")
                 .append("Jet de ").append(jet.getCaracteristique()).append(" : ").append(resultat.libelle().toUpperCase())
                 .append(" (d20 ").append(jet.getDe()).append(signe(jet.getModificateur())).append(" = ").append(jet.getTotal())
                 .append(", seuil ").append(jet.getSeuil()).append(").\n")
@@ -333,6 +347,6 @@ public class TourService {
     private record Preparation(String idSession, int numero, String action, JetDe jet, int degats, int soin,
                                boolean objetPossible, boolean mort, String nom, String histoire, String quete,
                                String lieu, int vie, List<String> inventaire, List<String> etats,
-                               String arc, String objectif, boolean dernierObjectif) {
+                               String arc, String objectif, boolean dernierObjectif, String situationPrecedente) {
     }
 }

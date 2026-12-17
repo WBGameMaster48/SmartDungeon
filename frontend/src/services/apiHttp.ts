@@ -19,9 +19,10 @@ import { lireSession } from './jeton'
 
 const URL_API = import.meta.env.VITE_API_URL ?? ''
 
-// Délais maximum : l'IA peut mettre 10 à 30 s à répondre, parfois plus sur un petit PC
+// Délais maximum : sur un PC sans carte graphique, une création (scénario) peut dépasser 2 min.
+// Aligné sur le délai du streaming et sur spring.mvc.async.request-timeout (5 min) côté back.
 const DELAI_COURT_MS = 15_000
-const DELAI_IA_MS = 120_000
+const DELAI_IA_MS = 300_000
 
 // Appelé sur une réponse 401 (jeton absent ou expiré) : l'AuthProvider s'y abonne pour déconnecter
 let surNonAutorise: (() => void) | null = null

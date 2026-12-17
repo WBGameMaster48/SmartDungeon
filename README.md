@@ -91,7 +91,7 @@ puis vérifiées par Java (`ValidationIA`, ex. caractéristiques 3/2/1/0) : un 2
 - **Modèle gardé chargé** : préchauffage au démarrage du backend + `keep-alive=30m` ; fini les 10 s d'attente à la première action.
 - **Session memory** (Spring AI Session, `MaitreDuJeuConfig`) : chaque partie est une session (`partie-{id}`) stockée en base H2. L'historique survit aux redémarrages.
   Quand une partie dépasse 14 tours, les plus anciens sont **résumés par l'IA en tâche de fond** (compaction) : seuls le résumé et les 6 derniers tours sont envoyés à Ollama, donc les réponses restent rapides même après 50 tours. L'intro n'est jamais résumée.
-- **Contexte de 8192 tokens** (`num-ctx`) : par défaut Ollama coupe à 2048/4096 et le MJ oublie ses consignes.
+- **Contexte de 4096 tokens** (`num-ctx`) : assez pour le prompt système, le résumé et les 6 derniers tours, sans gaspiller de mémoire.
 - **RAG** (`LoreService`, `LoreAdvisor`) : les fichiers `resources/lore/*.md` sont découpés (une section `##` = un passage) et vectorisés au démarrage avec `nomic-embed-text`. À chaque action, les passages les plus proches sont ajoutés au prompt comme notes pour le MJ. Si le modèle d'embedding manque, le jeu continue sans RAG (`/api/statut` l'indique).
 
 Tous ces réglages sont dans `application.yaml` (sections Ollama, Session memory et `smartdungeon.*`).

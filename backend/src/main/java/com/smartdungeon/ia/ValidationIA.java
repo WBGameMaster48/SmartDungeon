@@ -59,6 +59,7 @@ public final class ValidationIA {
         caracteristiques.put(Caracteristique.AGILITE, ia.caracteristiques().agilite());
         caracteristiques.put(Caracteristique.PERCEPTION, ia.caracteristiques().perception());
         caracteristiques.put(Caracteristique.SANG_FROID, ia.caracteristiques().sangFroid());
+        completerValeurManquante(caracteristiques);
 
         Map<Caracteristique, String> justifications = new EnumMap<>(Caracteristique.class);
         if (ia.justifications() != null) {
@@ -69,6 +70,26 @@ public final class ValidationIA {
         }
         return survivant(new SurvivantGenere(texte(ia.metier(), 40), caracteristiques, justifications,
                 ia.inventaire(), ia.queteFinale()));
+    }
+
+    /**
+     * Si une seule caractéristique manque et que les 3 autres sont correctes,
+     * elle reçoit la valeur restante parmi 3, 2, 1 et 0 (évite un nouvel appel à l'IA).
+     */
+    static void completerValeurManquante(Map<Caracteristique, Integer> caracteristiques) {
+        List<Caracteristique> manquantes = new ArrayList<>();
+        Set<Integer> restantes = new HashSet<>(Set.of(0, 1, 2, 3));
+        for (Caracteristique c : Caracteristique.values()) {
+            Integer valeur = caracteristiques.get(c);
+            if (valeur == null) {
+                manquantes.add(c);
+            } else if (!restantes.remove(valeur)) {
+                return; // valeur hors de 0..3 ou en double : la validation la rejettera
+            }
+        }
+        if (manquantes.size() == 1 && restantes.size() == 1) {
+            caracteristiques.put(manquantes.get(0), restantes.iterator().next());
+        }
     }
 
     /**

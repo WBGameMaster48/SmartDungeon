@@ -16,6 +16,10 @@ spring:
     hibernate:
       ddl-auto: create
     show-sql: true
+    open-in-view: false
+    properties:
+      # Certains noms de colonnes (date...) sont des mots réservés en SQL
+      hibernate.auto_quote_keyword: true
 
   data:
     web:
@@ -25,6 +29,9 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+    # Une réponse en streaming peut durer plus de 30 s sur un petit PC : on laisse 5 min
+    async:
+      request-timeout: 5m
 
 
   # --- Ollama (IA en local) ---
@@ -34,21 +41,40 @@ spring:
       base-url: http://localhost:11434
       chat:
         # Modèle à télécharger avant le premier lancement : ollama pull qwen3:4b
-        # (changez ici si l'équipe choisit un autre modèle)
+        # qwen3:1.7b est ~2,3x plus rapide mais perd la cohérence (nom du personnage) : on garde qwen3:4b
         model: qwen3:4b
         # 0 = réponses prévisibles, 1 = plus créatives
         temperature: 0.8
-        # Taille du contexte : par défaut Ollama coupe à 2048/4096 tokens et le MJ "oublie" ses consignes
-        num-ctx: 8192
+        # Taille du contexte (tokens) : prompt système + résumé + 6 derniers tours tiennent dans 4096.
+        # Plus petit = moins de mémoire ; trop petit = le MJ "oublie" ses consignes
+        num-ctx: 4096
         # Garde le modèle chargé en mémoire 30 min entre deux actions
+        keep-alive: 30m
+      # Modèle d'embedding du RAG (ollama pull nomic-embed-text)
+      embedding:
+        model: nomic-embed-text
         keep-alive: 30m
     # Si Ollama n'est pas lancé, on renvoie l'erreur tout de suite
     # (par défaut Spring AI réessaie 10 fois et bloque la requête plusieurs minutes)
     retry:
       max-attempts: 1
+    # Session memory : l'historique de chaque partie est stocké en base (tables AI_SESSION*).
+    # "always" crée ces tables dans PostgreSQL (par défaut, Spring ne le fait que pour H2)
+    session:
+      repository:
+        jdbc:
+          initialize-schema: always
+      # Une partie sans action pendant 60 jours est oubliée
+      time-to-live: 60d
 
 server:
   port: 8080
+
+# Spring AI journalise chaque panne d'Ollama plusieurs fois avec la pile complète :
+# on coupe ce bruit, PartieController écrit déjà un WARN lisible
+logging:
+  level:
+    org.springframework.ai.chat.model.MessageAggregator: "off"
 
 # --- Réglages du jeu (classe JeuProperties, préfixe "smartdungeon") ---
 smartdungeon:
@@ -62,11 +88,17 @@ smartdungeon:
     declenchement: 14
     tours-gardes: 6
   rag:
-    # Mettre true une fois le modèle d'embedding installé (ollama pull nomic-embed-text)
-    # et spring.ai.ollama.embedding.model configuré
-    actif: false
+    # Ajoute au prompt les passages du lore (resources/lore) utiles au tour : coût ~3 à 5 s par tour.
+    # Mettre false si nomic-embed-text n'est pas installé
+    actif: true
     nombre-passages: 3
     seuil-similarite: 0.45
+  # Compte créé au démarrage s'il n'existe pas (DEV uniquement : mettre actif à false ailleurs)
+  compte-test:
+    actif: true
+    pseudo: testeur
+    email: testeur@smartdungeon.dev
+    mot-de-passe: testeur123
   # Charge le modèle en mémoire dès le démarrage : la 1re réponse est plus rapide
   prechauffage: true
   # Température de chaque appel à l'IA qui renvoie du JSON (0 = prévisible, 1 = créatif)

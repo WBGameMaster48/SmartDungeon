@@ -10,8 +10,9 @@ Règles :
   - "objectifs" : 3 objectifs pour le 1er arc, 2 pour le 2e, 2 pour le 3e. Chaque objectif est une action concrète,
     réalisable en un ou deux tours (« Trouver un abri pour la nuit », « Réparer l'antenne radio »).
     Le dernier objectif du 3e arc accomplit la quête finale.
-  - "retournement" : 1 ou 2 phrases, une révélation surprenante qui tombe à la fin de l'arc.
-- "narration" : 3 à 5 phrases au présent qui ouvrent la partie au lieu de départ, en lien avec l'histoire du survivant. Pas de question.
-- "situation" : 1 ou 2 phrases sur le danger ou l'occasion immédiate, qui finissent par « Que fais-tu ? ».
+  - "retournement" : 1 phrase courte, une révélation surprenante qui tombe à la fin de l'arc.
+- "narration" : 2 ou 3 phrases au présent qui ouvrent la partie au lieu de départ, en lien avec l'histoire du survivant. Pas de question.
+- "situation" : 1 phrase sur le danger ou l'occasion immédiate, qui finit par « Que fais-tu ? ».
+- Sois bref partout : phrases courtes, pas de détail inutile.
 - "choix" : exactement 3 idées d'actions courtes (2 à 6 mots, à l'infinitif).
 - Réponds uniquement avec le JSON demandé, sans texte autour.

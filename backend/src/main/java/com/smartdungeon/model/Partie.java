@@ -1,33 +1,49 @@
-package net.ent.etnc.smart_dungeon.model;
+package com.smartdungeon.model;
 
-import jakarta.persistence.*;
+import com.smartdungeon.model.references.StatutArc;
+import com.smartdungeon.model.references.StatutPartie;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.OrderColumn;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import net.ent.etnc.smart_dungeon.model.references.StatutArc;
-import net.ent.etnc.smart_dungeon.model.references.StatutPartie;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 
-/** État d'une partie en cours : thème, vie, inventaire, menace, tour et historique du récit. */
+/**
+ * Une partie : le survivant, ses points de vie, son inventaire, les arcs du scénario et les tours joués.
+ * Les règles qui modifient la partie sont ici : c'est Java qui arbitre, l'IA ne fait que raconter.
+ */
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Partie {
 
+    /** Points de vie de départ (et maximum). */
+    public static final int PV_MAX = 10;
+
     @Id
-    private String id = UUID.randomUUID().toString();
-    private String theme;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    @ElementCollection
-    @CollectionTable(name = "partie_historique", joinColumns = @JoinColumn(name = "partie_id"))
-    @OrderColumn(name = "position")
-    @Column(name = "evenement", length = 4000)
-    private List<String> historique = new ArrayList<>();
-
-    private int vie = 10;
+    private int vie = PV_MAX;
 
     @Column(name = "numero_tour")
     private int tour = 0;
@@ -36,13 +52,16 @@ public class Partie {
     @CollectionTable(name = "partie_inventaire", joinColumns = @JoinColumn(name = "partie_id"))
     @OrderColumn(name = "position")
     @Column(name = "objet")
-    private List<String> inventaire = new ArrayList<>(
-            List.of("pied-de-biche", "kit de crochetage", "lampe torche", "couteau"));
+    private List<String> inventaire = new ArrayList<>();
 
-    private String danger = "";
-
-    // Champs et relations du dossier de conception
     private String lieuActuel;
+
+    /** Idées d'actions proposées par le MJ pour le prochain tour. */
+    @ElementCollection
+    @CollectionTable(name = "partie_choix", joinColumns = @JoinColumn(name = "partie_id"))
+    @OrderColumn(name = "position")
+    @Column(name = "choix")
+    private List<String> choix = new ArrayList<>();
 
     @Column(length = 1000)
     private String queteFinale;
@@ -71,102 +90,104 @@ public class Partie {
     @OrderBy("numero")
     private List<Tour> tours = new ArrayList<>();
 
-    /** Crée une partie sur le thème donné. */
-    public Partie(String theme) {
-        this.theme = theme;
-    }
-
-    /** Ajoute un événement à l'historique, qui sert de mémoire à l'IA. */
-    public void memoriser(String evenement) {
-        historique.add(evenement);
-    }
-
-    /** Renvoie les derniers événements (limités pour ne pas saturer le modèle). */
-    public String resume() {
-        return String.join("\n", historique.subList(Math.max(0, historique.size() - 8), historique.size()));
-    }
-
-    /**
-     * Applique les conséquences voulues par l'IA, dans les limites fixées par le dé,
-     * puis passe au tour suivant.
-     */
-    public void appliquer(Resultat resultat, int degats, String objetPerdu, String nouveauDanger,
-                          List<String> objetsTrouves, int soin) {
-        // Les dégâts restent entre 0 et le maximum du résultat
-        vie = Math.max(0, vie - Math.max(0, Math.min(degats, resultat.degatsMax())));
-        // Un objet ne peut être perdu qu'en cas d'échec
-        if (objetPerdu != null && (resultat == Resultat.ECHEC || resultat == Resultat.ECHEC_CRITIQUE)) {
-            inventaire.removeIf(objet -> objet.equalsIgnoreCase(objetPerdu.strip()));
-        }
-        danger = nouveauDanger == null ? "" : nouveauDanger.strip();
-        // Réussite : 1 objet au maximum ; réussite critique : 2 objets et un soin possible
-        boolean critique = resultat == Resultat.REUSSITE_CRITIQUE;
-        if (objetsTrouves != null && (critique || resultat == Resultat.REUSSITE)) {
-            objetsTrouves.stream()
-                    .filter(objet -> objet != null && !objet.isBlank())
-                    .limit(critique ? 2 : 1)
-                    .forEach(objet -> inventaire.add(objet.strip()));
-        }
-        if (critique) {
-            vie = Math.min(10, vie + Math.max(0, Math.min(soin, 2)));
-        }
-        tour++;
-        dateDerniereAction = LocalDateTime.now();
-        if (vie == 0) {
-            statut = StatutPartie.MORT;
-        } else if (tour >= 8) {
-            statut = StatutPartie.VICTOIRE;
-        }
-    }
-
-    /** Copie de la liste des objets que le héros possède encore. */
-    public List<String> getInventaire() {
-        return List.copyOf(inventaire);
-    }
-
-    /** Menace actuelle (alarme, horde...), vide s'il n'y en a pas. */
-    public String getDanger() {
-        return danger;
-    }
-
-    /** La partie finit à la mort du héros ou après 8 tours. */
-    public boolean terminee() {
-        return vie == 0 || tour >= 8 || statut == StatutPartie.ABANDONNEE;
-    }
-
-    /** Identifiant unique de la partie. */
-    public String getId() {
-        return id;
-    }
-
-    /** Thème de l'aventure. */
-    public String getTheme() {
-        return theme;
-    }
-
-    /** Points de vie restants. */
-    public int getVie() {
-        return vie;
-    }
-
-    /** Définit le survivant et le point de départ du scénario. */
-    public void initialiser(Survivant survivant, String lieuActuel, String queteFinale) {
+    public Partie(Survivant survivant, String lieuActuel, String queteFinale, List<String> inventaire) {
         this.survivant = survivant;
         this.lieuActuel = lieuActuel;
         this.queteFinale = queteFinale;
+        this.inventaire.addAll(inventaire);
     }
 
-    public void abandonner() {
-        statut = StatutPartie.ABANDONNEE;
+    // ------------------------------------------------------------------ règles
+
+    public boolean estEnCours() {
+        return statut == StatutPartie.EN_COURS;
+    }
+
+    /** Retire des points de vie (jamais en dessous de 0). À 0, le survivant est mort. */
+    public void perdreVie(int pv) {
+        vie = Math.max(0, vie - Math.max(0, pv));
+        if (vie == 0) {
+            statut = StatutPartie.MORT;
+        }
+    }
+
+    /** Rend des points de vie (jamais au-dessus du maximum). */
+    public void soigner(int pv) {
+        if (vie > 0) {
+            vie = Math.min(PV_MAX, vie + Math.max(0, pv));
+        }
+    }
+
+    public void ajouterObjet(String objet) {
+        inventaire.add(objet.strip());
+    }
+
+    /** Retire un exemplaire de l'objet (sans tenir compte des majuscules). Renvoie faux s'il n'y était pas. */
+    public boolean retirerObjet(String objet) {
+        for (int i = 0; i < inventaire.size(); i++) {
+            if (inventaire.get(i).equalsIgnoreCase(objet.strip())) {
+                inventaire.remove(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void changerLieu(String lieu) {
+        this.lieuActuel = lieu.strip();
+    }
+
+    /**
+     * Valide le prochain objectif de l'arc en cours. Si l'arc est fini, il passe à TERMINE
+     * (son retournement devient visible) et l'arc suivant démarre ; s'il n'y en a plus, c'est la victoire.
+     *
+     * @return l'objectif validé, ou null s'il n'y avait rien à valider
+     */
+    public Objectif avancerArc() {
+        Arc enCours = getArcEnCours();
+        if (enCours == null) {
+            return null;
+        }
+        Objectif valide = enCours.validerProchainObjectif();
+        if (enCours.estComplet()) {
+            enCours.setStatut(StatutArc.TERMINE);
+            arcs.stream()
+                    .filter(a -> a.getStatut() == StatutArc.VERROUILLE)
+                    .min(Comparator.comparingInt(Arc::getOrdre))
+                    .ifPresentOrElse(suivant -> suivant.setStatut(StatutArc.EN_COURS),
+                            () -> statut = StatutPartie.VICTOIRE);
+        }
+        return valide;
+    }
+
+    /** Enregistre un tour joué et avance le compteur. */
+    public void ajouterTour(Tour nouveauTour) {
+        tours.add(nouveauTour);
+        tour = nouveauTour.getNumero();
+        dateDerniereAction = LocalDateTime.now();
+    }
+
+    public void proposerChoix(List<String> nouveauxChoix) {
+        choix.clear();
+        choix.addAll(nouveauxChoix);
     }
 
     public void ajouterArc(Arc arc) {
         arcs.add(arc);
     }
 
-    public void ajouterTour(Tour nouveauTour) {
-        tours.add(nouveauTour);
+    public void abandonner() {
+        if (estEnCours()) {
+            statut = StatutPartie.ABANDONNEE;
+            dateDerniereAction = LocalDateTime.now();
+        }
     }
+
+    void setJoueur(Joueur joueur) {
+        this.joueur = joueur;
+    }
+
+    // ------------------------------------------------------------------ lecture
 
     public Arc getArcEnCours() {
         return arcs.stream()
@@ -175,28 +196,33 @@ public class Partie {
                 .orElse(null);
     }
 
-    void setJoueur(Joueur joueur) {
-        this.joueur = joueur;
+    public Tour getDernierTour() {
+        return tours.isEmpty() ? null : tours.get(tours.size() - 1);
     }
 
-    public List<Arc> getArcs() {
-        return Collections.unmodifiableList(arcs);
+    /** Identifiant de la conversation avec l'IA (session memory). */
+    public String getIdSession() {
+        return "partie-" + id;
     }
 
-    public List<Tour> getTours() {
-        return Collections.unmodifiableList(tours);
+    public Long getId() {
+        return id;
     }
 
-    public Joueur getJoueur() {
-        return joueur;
+    public int getVie() {
+        return vie;
     }
 
-    public Survivant getSurvivant() {
-        return survivant;
+    public int getTour() {
+        return tour;
     }
 
-    public StatutPartie getStatut() {
-        return statut;
+    public List<String> getInventaire() {
+        return Collections.unmodifiableList(inventaire);
+    }
+
+    public List<String> getChoix() {
+        return Collections.unmodifiableList(choix);
     }
 
     public String getLieuActuel() {
@@ -207,8 +233,8 @@ public class Partie {
         return queteFinale;
     }
 
-    public int getTour() {
-        return tour;
+    public StatutPartie getStatut() {
+        return statut;
     }
 
     public LocalDateTime getDateCreation() {
@@ -217,5 +243,21 @@ public class Partie {
 
     public LocalDateTime getDateDerniereAction() {
         return dateDerniereAction;
+    }
+
+    public Joueur getJoueur() {
+        return joueur;
+    }
+
+    public Survivant getSurvivant() {
+        return survivant;
+    }
+
+    public List<Arc> getArcs() {
+        return Collections.unmodifiableList(arcs);
+    }
+
+    public List<Tour> getTours() {
+        return Collections.unmodifiableList(tours);
     }
 }

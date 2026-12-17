@@ -1,11 +1,10 @@
-package net.ent.etnc.smart_dungeon.model;
+package com.smartdungeon.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import net.ent.etnc.smart_dungeon.model.references.Caracteristique;
+import com.smartdungeon.model.references.Caracteristique;
 
 @Embeddable
 @Getter
@@ -36,13 +35,12 @@ public class JetDe {
         return de + modificateur;
     }
 
-    // Le résultat se déduit du dé seul, il n'est pas stocké
+    // Le résultat se déduit du dé, du total et du seuil : il n'est pas stocké
     public Resultat getResultat() {
-        return Resultat.depuis(de);
+        return Resultat.depuis(de, getTotal(), seuil);
     }
 
     public boolean estReussi() {
-        Resultat resultat = getResultat();
-        return resultat == Resultat.REUSSITE || resultat == Resultat.REUSSITE_CRITIQUE;
+        return getResultat().estReussi();
     }
 }

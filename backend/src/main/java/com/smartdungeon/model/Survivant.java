@@ -1,12 +1,12 @@
-package net.ent.etnc.smart_dungeon.model;
+package com.smartdungeon.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import net.ent.etnc.smart_dungeon.model.references.Caracteristique;
-import net.ent.etnc.smart_dungeon.model.references.Etat;
+import com.smartdungeon.model.references.Caracteristique;
+import com.smartdungeon.model.references.Etat;
 import java.util.*;
 
 @Entity
@@ -58,5 +58,9 @@ public class Survivant {
 
     public void ajouterEtat(Etat etat) {
         etats.add(etat);
+    }
+
+    public void retirerEtat(Etat etat) {
+        etats.remove(etat);
     }
 }

@@ -5,8 +5,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 /**
  * Vérifie que l'application démarre (pas besoin qu'Ollama soit lancé).
+ * Utilise le PostgreSQL du conteneur Docker (application.yaml) : le conteneur doit être lancé.
  */
-@SpringBootTest
+@SpringBootTest(properties = {
+        "smartdungeon.prechauffage=false",
+        "smartdungeon.rag.actif=false"
+})
 class SmartDungeonApplicationTests {
 
     @Test

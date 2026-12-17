@@ -1,11 +1,11 @@
-package net.ent.etnc.smart_dungeon.model;
+package com.smartdungeon.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import net.ent.etnc.smart_dungeon.model.references.StatutArc;
+import com.smartdungeon.model.references.StatutArc;
 import lombok.Setter;
 import java.util.*;
 
@@ -61,6 +61,18 @@ public class Arc {
             prochain.atteindre();
         }
         return prochain;
+    }
+
+    /** Le prochain objectif à atteindre, ou null s'ils sont tous atteints. */
+    public Objectif getObjectifEnCours() {
+        return objectifs.stream()
+                .filter(o -> !o.isAtteint())
+                .min(Comparator.comparingInt(Objectif::getOrdre))
+                .orElse(null);
+    }
+
+    public long getNombreObjectifsAtteints() {
+        return objectifs.stream().filter(Objectif::isAtteint).count();
     }
 
     public boolean estComplet() {

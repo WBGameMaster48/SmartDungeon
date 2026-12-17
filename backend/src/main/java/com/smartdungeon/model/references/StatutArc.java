@@ -1,4 +1,4 @@
-package net.ent.etnc.smart_dungeon.model.references;
+package com.smartdungeon.model.references;
 
 public enum StatutArc {
     VERROUILLE, EN_COURS, TERMINE

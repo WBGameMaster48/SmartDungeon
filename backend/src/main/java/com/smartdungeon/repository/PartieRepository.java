@@ -1,10 +1,15 @@
-package net.ent.etnc.smart_dungeon.repository;
+package com.smartdungeon.repository;
 
+import com.smartdungeon.model.Partie;
 import org.springframework.data.jpa.repository.JpaRepository;
-import net.ent.etnc.smart_dungeon.model.Partie;
+
 import java.util.List;
+import java.util.Optional;
 
-public interface PartieRepository extends JpaRepository<Partie, String> {
+public interface PartieRepository extends JpaRepository<Partie, Long> {
 
-    List<Partie> findByJoueurIdOrderByDateDerniereActionDesc(Long id);
+    List<Partie> findByJoueurIdOrderByDateDerniereActionDesc(Long joueurId);
+
+    /** La partie seulement si elle appartient à ce joueur. */
+    Optional<Partie> findByIdAndJoueurId(Long id, Long joueurId);
 }

@@ -1,0 +1,4 @@
+Lore du jeu, utilisé par le RAG (LoreService).
+- Un fichier .md par thème. "# Titre" en haut, puis une section "## ..." par sujet.
+- Chaque section devient un passage : 3 à 8 phrases, un seul sujet, c'est le plus efficace.
+- Après modification, relancer le backend : le lore est réindexé au démarrage.

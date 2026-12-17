@@ -49,6 +49,33 @@
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-model-ollama</artifactId>
         </dependency>
+        <!-- Session memory (Spring AI Session) : l'historique de chaque partie est stocké en base,
+             survit aux redémarrages, et les vieux tours sont résumés automatiquement (compaction) -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-session-jdbc</artifactId>
+        </dependency>
+        <!-- RAG : base vectorielle en mémoire (SimpleVectorStore) pour le lore -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-vector-store</artifactId>
+        </dependency>
+        <!-- Entités JPA (Partie, Joueur, Survivant...) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!-- Base PostgreSQL dans le conteneur Docker (voir spring.datasource dans application.yaml) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- Hachage des mots de passe (BCrypt), sans le reste de Spring Security -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
         <!-- Lombok pour les entités (@Getter, @Setter, @Builder...) -->
         <dependency>
             <groupId>org.projectlombok</groupId>

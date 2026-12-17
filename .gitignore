@@ -15,9 +15,13 @@ out/
 .vscode/
 *.code-workspace
 
+# ===== Base H2 locale (backend/data) =====
+data/
+
 # ===== Secrets / config locale =====
 .env
 .env.*
+!.env.example
 application-local.properties
 
 # ===== Système / logs =====

@@ -1,6 +1,6 @@
-package net.ent.etnc.smart_dungeon.model;
+package com.smartdungeon.model;
 
-/** Résultat d'un jet de dé à 20 faces et dégâts maximum possibles. */
+/** Résultat d'un jet de d20 et dégâts maximum possibles. */
 public enum Resultat {
     ECHEC_CRITIQUE("Échec critique", 4),
     ECHEC("Échec", 2),
@@ -16,12 +16,23 @@ public enum Resultat {
         this.degatsMax = degatsMax;
     }
 
-    /** Traduit la valeur du dé (1 à 20) en résultat. */
+    /** Traduit la valeur du dé (1 à 20) en résultat, sans modificateur ni seuil (seuil 10). */
     public static Resultat depuis(int de) {
+        return depuis(de, de, 10);
+    }
+
+    /**
+     * Le dé naturel décide des critiques (1 = échec critique, 20 = réussite critique) ;
+     * sinon le total (dé + modificateur) doit atteindre le seuil.
+     */
+    public static Resultat depuis(int de, int total, int seuil) {
         if (de == 1) return ECHEC_CRITIQUE;
-        if (de < 10) return ECHEC;
-        if (de < 20) return REUSSITE;
-        return REUSSITE_CRITIQUE;
+        if (de == 20) return REUSSITE_CRITIQUE;
+        return total >= seuil ? REUSSITE : ECHEC;
+    }
+
+    public boolean estReussi() {
+        return this == REUSSITE || this == REUSSITE_CRITIQUE;
     }
 
     /** Texte affiché au joueur et envoyé à l'IA. */

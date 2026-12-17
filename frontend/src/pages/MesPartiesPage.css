@@ -1,0 +1,173 @@
+.mes-parties {
+  padding: 40px 40px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.mes-parties-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mes-parties-entete h1 {
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.mes-parties-entete p {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--texte-discret);
+}
+
+.mes-parties-erreur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mes-parties-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+}
+
+.mes-parties-vide {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.mes-parties-vide h2 {
+  font-size: 22px;
+}
+
+.mes-parties-vide p {
+  color: var(--texte-doux);
+}
+
+/* ---------- Carte d'une partie ---------- */
+.carte-partie {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.carte-partie .vignette {
+  display: block;
+  width: 100%;
+  height: 120px;
+}
+
+.carte-partie-corps {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.carte-partie-titre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.carte-partie-titre h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.carte-partie-lieu {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.carte-partie-arc {
+  font-size: 14px;
+}
+
+.carte-partie-arc span {
+  color: var(--texte-discret);
+}
+
+.carte-partie-pv {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.carte-partie-resume {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #c9c7d2;
+}
+
+.carte-partie-date {
+  font-size: 12px;
+  color: var(--texte-discret);
+}
+
+.carte-partie-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.carte-partie-abandon {
+  align-self: center;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--texte-discret);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.carte-partie-abandon:hover {
+  color: var(--echec);
+}
+
+.carte-partie-confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.carte-partie-confirmation div {
+  display: flex;
+  gap: 8px;
+}
+
+.carte-partie-confirmation .bouton {
+  flex: 1;
+  min-height: 44px;
+}
+
+/* Carte grise pendant le chargement */
+.carte-fantome {
+  height: 330px;
+  animation: pulsation 1.6s ease-in-out infinite;
+}
+
+@media (max-width: 720px) {
+  .mes-parties {
+    padding: 24px 16px 32px;
+  }
+}

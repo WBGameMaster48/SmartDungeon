@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: smartdungeon
+  # Secrets lus dans backend/.env (ignoré par Git) : copier .env.example en .env et le remplir.
+  # Les deux chemins couvrent un lancement depuis backend/ ou depuis la racine du projet.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:backend/.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:5433/db_jdr
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+  mvc:
+    problemdetails:
+      enabled: true
+
+
+  # --- Ollama (IA en local) ---
+  # Ollama doit tourner sur la machine : https://ollama.com
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        # Modèle à télécharger avant le premier lancement : ollama pull qwen3:4b
+        # (changez ici si l'équipe choisit un autre modèle)
+        model: qwen3:4b
+        # 0 = réponses prévisibles, 1 = plus créatives
+        temperature: 0.8
+        # Taille du contexte : par défaut Ollama coupe à 2048/4096 tokens et le MJ "oublie" ses consignes
+        num-ctx: 8192
+        # Garde le modèle chargé en mémoire 30 min entre deux actions
+        keep-alive: 30m
+    # Si Ollama n'est pas lancé, on renvoie l'erreur tout de suite
+    # (par défaut Spring AI réessaie 10 fois et bloque la requête plusieurs minutes)
+    retry:
+      max-attempts: 1
+
+server:
+  port: 8080
+
+# --- Réglages du jeu (classe JeuProperties, préfixe "smartdungeon") ---
+smartdungeon:
+  jeton:
+    # Clé de signature des jetons de connexion (au moins 32 caractères), définie dans backend/.env
+    secret: ${JETON_SECRET}
+    duree: 7d
+  memoire:
+    # Au-delà de 'declenchement' tours, les plus anciens sont résumés par l'IA ;
+    # seuls les 'tours-gardes' derniers restent tels quels
+    declenchement: 14
+    tours-gardes: 6
+  rag:
+    # Mettre true une fois le modèle d'embedding installé (ollama pull nomic-embed-text)
+    # et spring.ai.ollama.embedding.model configuré
+    actif: false
+    nombre-passages: 3
+    seuil-similarite: 0.45
+  # Charge le modèle en mémoire dès le démarrage : la 1re réponse est plus rapide
+  prechauffage: true
+  # Température de chaque appel à l'IA qui renvoie du JSON (0 = prévisible, 1 = créatif)
+  temperatures:
+    questions: 0.3
+    apercu: 0.6
+    aleatoire: 0.9
+    scenario: 0.8
+    analyse: 0.2

@@ -1,4 +1,4 @@
-package net.ent.etnc.smart_dungeon.model;
+package com.smartdungeon.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;

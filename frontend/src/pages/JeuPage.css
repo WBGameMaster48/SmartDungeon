@@ -1,0 +1,717 @@
+/* Écran de jeu (maquette C) : récit à gauche, jet + fiche + action à droite */
+.jeu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.jeu-principal {
+  flex: 999 1 560px;
+  min-width: 0;
+  padding: 32px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.jeu-cote {
+  flex: 1 1 340px;
+  max-width: 420px;
+  padding: 32px 32px 40px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+}
+
+/* ---------- Chargement / erreur ---------- */
+.jeu-message {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.jeu-message-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.jeu-fantome {
+  height: 280px;
+  animation: pulsation 1.6s ease-in-out infinite;
+}
+
+.jeu-chargement {
+  color: var(--texte-discret);
+}
+
+/* ---------- Bandeau de la scène ---------- */
+.scene-banner {
+  position: relative;
+  height: 280px;
+  border-radius: var(--rayon);
+  overflow: hidden;
+  background: var(--illustration);
+}
+
+.scene-banner .illustration {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-banner::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 55%;
+  background: linear-gradient(to top, rgb(16 16 20 / 85%), transparent);
+}
+
+.scene-banner-texte {
+  z-index: 1;
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 22px;
+}
+
+.scene-banner h1 {
+  font-size: 28px;
+  font-weight: 600;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 60%);
+}
+
+.scene-banner p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+/* ---------- Frise des arcs ---------- */
+.frise {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.frise-arcs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.frise-arc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texte-discret);
+}
+
+.frise-point {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.frise-arc-TERMINE .frise-point {
+  background: var(--texte-discret);
+}
+
+.frise-arc-EN_COURS {
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.frise-arc-EN_COURS .frise-point {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent);
+}
+
+.frise-arc-VERROUILLE .frise-point {
+  border: 1px solid #5a5866;
+}
+
+.frise-trait {
+  flex: 1 1 24px;
+  min-width: 24px;
+  height: 1px;
+  background: #3a3944;
+}
+
+.frise-quete {
+  color: var(--texte-discret);
+}
+
+.frise-objectifs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.frise-objectifs .atteint {
+  color: var(--texte-discret);
+  text-decoration: line-through;
+}
+
+.frise-objectifs .atteint span[aria-hidden] {
+  color: var(--succes);
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* ---------- Retournement ---------- */
+.retournement {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-radius: var(--rayon);
+  border: 1px solid var(--accent);
+  background: linear-gradient(135deg, var(--accent-fond), var(--panneau) 70%);
+  animation: apparition 0.4s ease-out;
+}
+
+.retournement .etiquette {
+  color: var(--accent-texte);
+}
+
+.retournement h2 {
+  margin-top: 4px;
+  font-size: 20px;
+}
+
+.retournement-texte {
+  margin-top: 8px;
+  line-height: 1.55;
+  color: var(--texte-recit);
+}
+
+.retournement-fermer {
+  align-self: flex-start;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texte-discret);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.retournement-fermer:hover {
+  color: var(--texte);
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Récit ---------- */
+.recit {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-margin: 24px;
+}
+
+.recit-narration {
+  font-size: 20px;
+  line-height: 1.65;
+  color: var(--texte-recit);
+  white-space: pre-line;
+}
+
+.recit-situation {
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.recit-attente .recit-narration,
+.recit-attente .recit-situation {
+  opacity: 0.45;
+  transition: opacity 0.3s;
+}
+
+.recit-en-cours {
+  border-left: 2px solid var(--accent);
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recit-action {
+  font-size: 16px;
+  color: var(--accent-texte);
+}
+
+.recit-reflechit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--texte-discret);
+}
+
+/* ---------- Relire le récit ---------- */
+.historique-bloc {
+  border-top: 1px solid var(--bordure);
+  padding-top: 16px;
+  scroll-margin: 24px;
+}
+
+.historique-bascule {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--texte-doux);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.historique-bascule:hover {
+  color: var(--texte);
+}
+
+.historique {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.historique-tour {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 16px;
+  border-left: 1px solid var(--bordure-forte);
+}
+
+.historique-action {
+  color: var(--accent-texte);
+}
+
+.historique-jet {
+  font-size: 12px;
+}
+
+.historique-jet.reussi { color: var(--succes); }
+.historique-jet.rate { color: var(--echec); }
+
+.historique-narration {
+  line-height: 1.6;
+  color: var(--texte-doux);
+}
+
+/* ---------- Carte du jet ---------- */
+.carte-jet {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  --teinte: var(--texte-discret);
+  --fond-resultat: var(--panneau-clair);
+  transition: border-color 0.3s;
+}
+
+.carte-jet-roule { --teinte: var(--accent); border-color: var(--accent); }
+.carte-jet-reussi { --teinte: var(--succes); --fond-resultat: var(--succes-fond); }
+.carte-jet-rate { --teinte: var(--echec); --fond-resultat: var(--echec-fond); }
+
+.carte-jet-haut {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.de {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex: none;
+}
+
+.de svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.de-contour {
+  fill: var(--fond);
+  stroke: var(--teinte);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.de-face {
+  fill: var(--panneau-clair);
+  stroke: var(--teinte);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.de-aretes {
+  stroke: var(--teinte);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.de-valeur {
+  position: absolute;
+  inset: 45px 0 auto;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.de-roule {
+  animation: roule 0.32s linear infinite;
+}
+
+.de-pose {
+  animation: pose 0.28s ease-out;
+}
+
+@keyframes roule {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(0.9); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes pose {
+  from { transform: scale(1.2); }
+  to { transform: scale(1); }
+}
+
+.carte-jet-haut .etiquette {
+  white-space: nowrap;
+}
+
+.carte-jet-titre {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.carte-jet-detail {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+}
+
+.carte-jet-detail div {
+  padding: 8px 4px;
+  border-radius: var(--rayon-petit);
+  background: var(--fond);
+}
+
+.carte-jet-detail dt {
+  font-size: 11px;
+  color: var(--texte-discret);
+}
+
+.carte-jet-detail dd {
+  margin: 0;
+  font-size: 18px;
+}
+
+.carte-jet-resultat {
+  padding: 10px 12px;
+  border-radius: var(--rayon-petit);
+  background: var(--fond-resultat);
+  color: var(--teinte);
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+}
+
+.carte-jet-vide {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--texte-discret);
+}
+
+/* ---------- Fiche du survivant ---------- */
+.fiche {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fiche-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.fiche-nom {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fiche-pv {
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.fiche .barre-pv {
+  flex: none;
+}
+
+.fiche-stats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.fiche-stats abbr {
+  text-decoration: none;
+}
+
+.fiche-etats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fiche-etats li {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--echec-fond);
+  color: var(--echec);
+  font-size: 12px;
+}
+
+.fiche-sac summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--texte-doux);
+  padding: 4px 0;
+}
+
+.fiche-sac[open] summary {
+  margin-bottom: 8px;
+}
+
+.fiche-sac-vide {
+  font-size: 13px;
+  color: var(--texte-discret);
+}
+
+/* ---------- Zone d'action ---------- */
+.zone-action {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zone-action textarea {
+  resize: vertical;
+  min-height: 110px;
+  padding: 12px;
+  background: var(--fond);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  font-size: 15px;
+  line-height: 1.5;
+  outline: none;
+}
+
+.zone-action textarea:focus {
+  border-color: var(--accent);
+}
+
+.zone-action textarea:disabled {
+  opacity: 0.6;
+}
+
+.zone-action-aide {
+  font-size: 12px;
+  color: var(--texte-discret);
+}
+
+.zone-action-choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zone-action-choix button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--bordure-forte);
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.zone-action-choix button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.zone-action-choix button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Partie terminée (à la place de la zone d'action) ---------- */
+.partie-terminee {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.partie-terminee-statut {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.partie-terminee-MORT .partie-terminee-statut { color: var(--echec); }
+.partie-terminee-VICTOIRE .partie-terminee-statut { color: var(--succes); }
+.partie-terminee-ABANDONNEE .partie-terminee-statut { color: var(--texte-discret); }
+
+/* ---------- Fenêtre de fin ---------- */
+.fin-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(8 8 10 / 82%);
+  animation: apparition 0.3s ease-out;
+}
+
+.fin {
+  width: 100%;
+  max-width: 560px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fin h2 {
+  font-size: 36px;
+  font-weight: 600;
+}
+
+.fin-MORT { border-color: #4a2a2d; }
+.fin-MORT h2 { color: var(--echec); }
+.fin-VICTOIRE { border-color: #2a4a34; }
+.fin-VICTOIRE h2 { color: var(--succes); }
+
+.fin-recit {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--texte-recit);
+}
+
+.fin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.fin-actions .bouton {
+  flex: 1 1 200px;
+}
+
+/* ---------- Écrans moyens et petits : une seule colonne, dans l'ordre de lecture ---------- */
+@media (max-width: 980px) {
+  .jeu {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    padding: 24px;
+    gap: 20px;
+  }
+
+  .jeu-principal,
+  .jeu-cote {
+    display: contents;
+  }
+
+  .scene-banner { order: 1; height: 200px; }
+  .frise { order: 2; }
+  .retournement { order: 3; }
+  .recit { order: 4; }
+  .carte-jet { order: 5; }
+  .zone-action,
+  .partie-terminee { order: 6; }
+  .fiche { order: 7; }
+  .historique-bloc { order: 8; }
+}
+
+@media (max-width: 720px) {
+  .jeu {
+    padding: 16px;
+  }
+
+  .scene-banner h1 {
+    font-size: 22px;
+  }
+
+  .recit-narration,
+  .recit-situation {
+    font-size: 17px;
+  }
+
+  .de {
+    width: 88px;
+    height: 88px;
+  }
+
+  .de-valeur {
+    inset: 34px 0 auto;
+    font-size: 22px;
+  }
+
+  .fin {
+    padding: 24px;
+  }
+
+  .fin h2 {
+    font-size: 28px;
+  }
+}

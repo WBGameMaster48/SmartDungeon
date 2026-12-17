@@ -1,24 +1,38 @@
+/* Thème de la maquette C (Dark UI) : modifiez ces variables pour changer tout le site */
 :root {
-  /* Palette Dark UI (maquette variante C) : modifiez ici pour changer tout le thème */
-  --fond: #0b0c0d;
-  --panneau: #15171a;
-  --bordure: #2a2d31;
-  --texte: #d8d4cc;
-  --texte-doux: #8a857c;
-  --accent: #c0392b;
-  --accent-clair: #e05a4a;
-  --ambre: #d9a441;
+  --fond: #101014;
+  --panneau: #17171d;
+  --panneau-clair: #1f1f27;
+  --illustration: #1b1a22;
+  --bordure: #26262e;
+  --bordure-forte: #34333f;
+  --texte: #eceaf0;
+  --texte-recit: #dcdae3;
+  --texte-doux: #b7b5c2;
+  --texte-discret: #9391a0;
+  --accent: #ff8a3d;
+  --accent-fond: #2a1c12;
+  --accent-texte: #ffb27f;
+  --succes: #86d9a2;
+  --succes-fond: #172a1e;
+  --echec: #f49a9a;
+  --echec-fond: #2a1517;
 
-  --police-recit: Georgia, 'Times New Roman', serif;
-  --police-ui: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --police: 'Space Grotesk', system-ui, sans-serif;
+  --police-mono: 'DM Mono', ui-monospace, monospace;
+  --rayon: 16px;
+  --rayon-petit: 10px;
 
   color-scheme: dark;
-  font-family: var(--police-ui);
+  font-family: var(--police);
   color: var(--texte);
   background: var(--fond);
+  -webkit-font-smoothing: antialiased;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -27,8 +41,239 @@ body {
   min-height: 100vh;
 }
 
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
 button,
 input,
+textarea,
 select {
   font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--texte);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--texte-discret);
+}
+
+.mono {
+  font-family: var(--police-mono);
+}
+
+/* Petit titre en capitales espacées (« TON ACTION », « JET D'AGILITÉ »…) */
+.etiquette {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--texte-discret);
+}
+
+.panneau {
+  background: var(--panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+/* ---------- Boutons (aussi utilisables sur un <Link>) ---------- */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--fond);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.bouton:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.bouton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bouton-secondaire {
+  background: transparent;
+  color: var(--texte);
+  border: 1px solid var(--bordure-forte);
+  font-weight: 500;
+}
+
+.bouton-secondaire:hover:not(:disabled) {
+  filter: none;
+  border-color: var(--texte-discret);
+}
+
+.bouton-danger {
+  background: transparent;
+  color: var(--echec);
+  border: 1px solid #4a2a2d;
+  font-weight: 500;
+}
+
+.bouton-danger:hover:not(:disabled) {
+  filter: none;
+  background: var(--echec-fond);
+}
+
+.bouton-bloc {
+  width: 100%;
+}
+
+/* ---------- Champs de formulaire ---------- */
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.champ label {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.champ input,
+.champ textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  background: var(--panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-petit);
+  font-size: 16px;
+  line-height: 1.5;
+  outline: none;
+}
+
+.champ textarea {
+  resize: vertical;
+}
+
+.champ input:focus,
+.champ textarea:focus {
+  border-color: var(--accent);
+}
+
+.champ [aria-invalid='true'] {
+  border-color: var(--echec);
+}
+
+.champ-aide .mono {
+  white-space: nowrap;
+}
+
+.champ-aide {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--texte-discret);
+}
+
+/* ---------- Messages ---------- */
+.message-erreur {
+  padding: 12px 14px;
+  border-radius: var(--rayon-petit);
+  background: var(--echec-fond);
+  color: var(--echec);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.badge-EN_COURS { background: var(--accent-fond); color: var(--accent-texte); }
+.badge-MORT { background: var(--echec-fond); color: var(--echec); }
+.badge-VICTOIRE { background: var(--succes-fond); color: var(--succes); }
+.badge-ABANDONNEE { background: var(--panneau-clair); color: var(--texte-discret); }
+
+/* Indicateur de chargement : trois points qui pulsent */
+.points-attente {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.points-attente span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulsation 1.2s ease-in-out infinite;
+}
+
+.points-attente span:nth-child(2) { animation-delay: 0.2s; }
+.points-attente span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes pulsation {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* Texte lu par les lecteurs d'écran mais invisible */
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Barre de PV (cartes et fiche du survivant) ---------- */
+.barre-pv {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bordure);
+  overflow: hidden;
+}
+
+.barre-pv-niveau {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.6s ease;
+}
+
+.barre-pv-niveau.critique {
+  background: var(--echec);
 }
